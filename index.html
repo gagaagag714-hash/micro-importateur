@@ -2,20 +2,20 @@
 <html lang="ar" dir="rtl">
 <head>
   <link rel="manifest" href="./manifest.json">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
-</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#08142B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>AdsLab Finance | إدارة الميزانية والمقاول الذاتي</title>
+  <title>إدارة الرحلات والبيع والشراء | Micro-Import Pro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -30,9 +30,7 @@
             appDark: '#08142B',
             appNavy: '#0F2952',
             appGold: '#D97706',
-            appAmber: '#F59E0B',
-            appEmerald: '#059669',
-            appBg: '#F1F5F9'
+            appAmber: '#F59E0B'
           }
         }
       }
@@ -46,1066 +44,630 @@
       color: #08142B;
       overflow-x: hidden;
     }
-
-    /* حاوية تحاكي شاشة الهاتف بمرونة كاملة على الموبايل والديسكتوب */
     .app-shell {
       max-width: 480px;
       min-height: 100vh;
       margin: 0 auto;
       background-color: #F4F7FB;
-      box-shadow: 0 25px 60px -15px rgba(8, 20, 43, 0.25);
+      box-shadow: 0 25px 60px -15px rgba(8, 20, 43, 0.22);
       position: relative;
-      padding-bottom: 92px;
+      padding-bottom: 88px;
     }
-
-    .wallet-gradient {
-      background: radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
-                  radial-gradient(circle at 10% 90%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+    .hero-card {
+      background: radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
                   linear-gradient(145deg, #08142B 0%, #0F2952 100%);
     }
-
-    .tab-view {
-      animation: viewFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .sheet-backdrop {
-      transition: opacity 0.25s ease;
-    }
-    .sheet-panel {
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .sheet-hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .sheet-hidden .sheet-panel {
-      transform: translateY(100%);
-    }
-
-    /* إخفاء شريط التمرير الأفقي */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sheet-backdrop { transition: opacity 0.22s ease; }
+    .sheet-panel { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    .sheet-hidden { opacity: 0; pointer-events: none; }
+    .sheet-hidden .sheet-panel { transform: translateY(100%); }
 
     @media print {
       body * { visibility: hidden; }
-      #taxLedgerPrintArea, #taxLedgerPrintArea * { visibility: visible; }
-      #taxLedgerPrintArea {
+      #receiptPrintModal, #receiptPrintModal * { visibility: visible; }
+      #receiptPrintModal {
         position: fixed;
         inset: 0;
-        background: #FFFFFF;
-        padding: 20px;
+        background: #FFFFFF !important;
+        padding: 15px;
         z-index: 9999;
       }
+      .no-print-receipt { display: none !important; }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-appNavy selection:text-white">
+<body class="antialiased">
 
-  <!-- إشعار Toast سريع -->
+  <!-- إشعار سريع -->
   <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] bg-appDark text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-2 text-xs font-bold opacity-0 pointer-events-none transition-all duration-300 max-w-[90vw]">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toastMsg">تم الحفظ بنجاح</span>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- الغلاف الرئيسي للتطبيق (Mobile App Shell)                             -->
-  <!-- ===================================================================== -->
   <div class="app-shell">
 
-    <!-- الشريط العلوي للتطبيق -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 h-16 flex items-center justify-between">
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 h-15 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-appDark text-appAmber font-en font-black text-sm flex items-center justify-center shadow-sm">AL</div>
+        <div class="w-9 h-9 rounded-xl bg-appDark text-appAmber font-en font-black text-sm flex items-center justify-center">MI</div>
         <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm font-black text-appDark">AdsLab Finance</h1>
-            <span class="text-[9px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">مقاول ذاتي</span>
-          </div>
-          <span id="currentDateHeader" class="block text-[10px] text-slate-500 font-semibold"></span>
+          <h1 class="text-sm font-black text-appDark">تسيير الرحلات والتجارة</h1>
+          <span id="headerTodayDate" class="block text-[10px] text-slate-500 font-semibold"></span>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="togglePrivacyMode()" title="إخفاء / إظهار المبالغ" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer transition">
-          <i id="privacyIcon" data-lucide="eye" class="w-4 h-4"></i>
+        <button type="button" onclick="togglePrivacy()" title="إخفاء الأرقام" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center cursor-pointer">
+          <i id="privacyEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
         </button>
-        <button type="button" onclick="openSettingsSheet()" title="الإعدادات والنسخ الاحتياطي" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer transition">
-          <i data-lucide="settings" class="w-4 h-4"></i>
+        <button type="button" onclick="openSheet('resetSheet')" title="تصفير والنسخ الاحتياطي" class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
         </button>
       </div>
     </header>
 
     <!-- =================================================================== -->
-    <!-- 1. الشاشة الأولى: لوحة القيادة الرئيسية (Dashboard)                 -->
+    <!-- 1. الشاشة الأولى: حركة الأموال والخزينة (Home & Cash Flow)          -->
     <!-- =================================================================== -->
-    <main id="viewDashboard" class="tab-view p-4 space-y-5">
-      
-      <!-- بطاقة السيولة الإجمالية الفورية وتوزيع القنوات -->
-      <section class="wallet-gradient rounded-3xl p-5 text-white shadow-xl space-y-4">
+    <main id="viewMoney" class="p-4 space-y-4">
+      <!-- بطاقة الرصيد الإجمالي -->
+      <section class="hero-card rounded-3xl p-5 text-white shadow-lg space-y-4">
         <div class="flex items-start justify-between">
           <div>
-            <span class="text-[11px] text-sky-300 font-bold block">السيولة المتوفرة حالياً (كاش + بنكي)</span>
-            <div id="dashTotalLiquidity" class="font-en text-2xl sm:text-3xl font-black tracking-tight mt-1">0 DZD</div>
+            <span class="text-[11px] text-sky-300 font-bold block">الرصيد المتوفر حالياً (كاش + بنكي)</span>
+            <strong id="totalCashVal" class="font-en text-2xl sm:text-3xl font-black tracking-tight mt-1 block">0 DZD</strong>
           </div>
-          <span class="bg-white/10 border border-white/15 backdrop-blur px-2.5 py-1 rounded-xl text-[10px] font-bold text-amber-300">
-            IFU 0.5%
-          </span>
+          <span class="bg-white/10 px-2.5 py-1 rounded-xl text-[10px] font-bold text-amber-300">حركة الأموال</span>
         </div>
 
-        <!-- توزيع السيولة حسب القناة (كاش / بريدي موب / بنك) -->
-        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-[11px]">
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10 text-xs">
           <div class="bg-white/5 rounded-xl p-2.5">
-            <span class="text-slate-300 block text-[10px]">كاش (نقداً)</span>
-            <strong id="chanCashVal" class="font-en text-xs font-extrabold text-white mt-0.5 block">0</strong>
+            <span class="text-slate-300 block text-[10px]">كاش (نقداً في اليد)</span>
+            <strong id="cashHandVal" class="font-en text-sm font-black text-white mt-0.5 block">0 DZD</strong>
           </div>
           <div class="bg-white/5 rounded-xl p-2.5">
-            <span class="text-slate-300 block text-[10px]">بريدي موب / CCP</span>
-            <strong id="chanBaridiVal" class="font-en text-xs font-extrabold text-sky-300 mt-0.5 block">0</strong>
-          </div>
-          <div class="bg-white/5 rounded-xl p-2.5">
-            <span class="text-slate-300 block text-[10px]">حساب بنكي</span>
-            <strong id="chanBankVal" class="font-en text-xs font-extrabold text-amber-300 mt-0.5 block">0</strong>
+            <span class="text-slate-300 block text-[10px]">بريدي موب / بنك</span>
+            <strong id="bankHandVal" class="font-en text-sm font-black text-sky-300 mt-0.5 block">0 DZD</strong>
           </div>
         </div>
       </section>
 
-      <!-- مؤشر السقف القانوني للمقاول الذاتي (5,000,000 دج) -->
-      <section class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-2.5">
-        <div class="flex items-center justify-between text-xs">
-          <div class="flex items-center gap-1.5 font-black text-appDark">
-            <i data-lucide="shield-alert" class="w-4 h-4 text-appGold"></i>
-            <span>السقف السنوي للمقاول الذاتي</span>
-          </div>
-          <span id="legalCapPercent" class="font-en font-black text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">0%</span>
+      <!-- ملخص سريع للمبيعات، المصاريف، والمتبقي عند العملاء -->
+      <section class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+          <span class="text-[10px] font-bold text-slate-400 block">إجمالي المداخيل</span>
+          <strong id="sumIncomeVal" class="font-en text-xs font-black text-emerald-600 mt-1 block">0</strong>
         </div>
-
-        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="legalCapBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+          <span class="text-[10px] font-bold text-slate-400 block">إجمالي المصاريف</span>
+          <strong id="sumExpenseVal" class="font-en text-xs font-black text-rose-600 mt-1 block">0</strong>
         </div>
-
-        <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
-          <span>رقم الأعمال المحقق: <strong id="annualTurnoverVal" class="font-en text-appDark">0 DZD</strong></span>
-          <span>السقف: <strong class="font-en">5,000,000 DZD</strong></span>
-        </div>
-        <div class="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-slate-100">
-          <span>الضريبة الجزافية المقدرة (0.5% IFU):</span>
-          <strong id="estimatedIfuTax" class="font-en text-appNavy">0 DZD</strong>
+        <div onclick="switchMainTab('sales')" class="bg-white p-3 rounded-2xl border border-slate-200 cursor-pointer">
+          <span class="text-[10px] font-bold text-slate-400 block">باقي عند العملاء</span>
+          <strong id="sumReceivablesVal" class="font-en text-xs font-black text-appGold mt-1 block">0</strong>
         </div>
       </section>
 
-      <!-- بطاقات الأرباح والديون (لك وعليك) -->
-      <section class="grid grid-cols-2 gap-3">
-        <!-- صافي أرباح الشهر -->
-        <div class="col-span-2 bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex items-center justify-between">
-          <div>
-            <span class="text-[11px] font-bold text-slate-500 block">صافي الفائدة (أرباح الشهر الحالي)</span>
-            <strong id="dashMonthProfit" class="font-en text-xl font-black text-emerald-600 mt-0.5 block">0 DZD</strong>
-            <span id="dashMonthBreakdown" class="text-[10px] text-slate-400 font-semibold">مداخيل: 0 • مصاريف: 0</span>
-          </div>
-          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="trending-up" class="w-5 h-5"></i>
-          </div>
-        </div>
-
-        <!-- ديون لك (مستحقات عند الزبائن) -->
-        <div onclick="switchNav('debts')" class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm cursor-pointer hover:border-sky-400 transition">
-          <div class="flex items-center justify-between text-sky-600 mb-1.5">
-            <span class="text-[11px] font-extrabold">مستحقات لك</span>
-            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-          </div>
-          <strong id="dashReceivables" class="font-en text-base font-black text-appDark block">0 DZD</strong>
-          <span class="text-[10px] text-slate-400 font-semibold">عند الزبائن والمشاريع</span>
-        </div>
-
-        <!-- ديون عليك (التزامات وموردون) -->
-        <div onclick="switchNav('debts')" class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm cursor-pointer hover:border-rose-400 transition">
-          <div class="flex items-center justify-between text-rose-600 mb-1.5">
-            <span class="text-[11px] font-extrabold">التزامات عليك</span>
-            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-          </div>
-          <strong id="dashPayables" class="font-en text-base font-black text-rose-600 block">0 DZD</strong>
-          <span class="text-[10px] text-slate-400 font-semibold">موردون وسلفات</span>
-        </div>
-      </section>
-
-      <!-- التنبيهات الذكية التلقائية -->
-      <section class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black text-appDark flex items-center gap-1.5">
-            <i data-lucide="bell-ring" class="w-4 h-4 text-appGold"></i>
-            <span>التنبيهات المالية الذكية</span>
-          </h2>
-          <span id="alertsCountBadge" class="text-[10px] font-black bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">0</span>
-        </div>
-        <div id="smartAlertsList" class="space-y-2 text-xs"></div>
-      </section>
-
-      <!-- نظرة سريعة على المحافظ الثلاث -->
-      <section class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black text-appDark">تقسيم المحافظ الافتراضية</h2>
-          <button type="button" onclick="switchNav('treasury')" class="text-[11px] font-extrabold text-appNavy hover:underline cursor-pointer">إدارة الخزينة ←</button>
-        </div>
-        <div class="space-y-2 text-xs">
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-            <span class="font-bold text-slate-700 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-500"></span>خزينة النشاط (العمليات)</span>
-            <strong id="miniWalletOps" class="font-en font-black text-appDark">0 DZD</strong>
-          </div>
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
-            <span class="font-bold text-amber-950 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span>صندوق الضرائب وCASNOS</span>
-            <strong id="miniWalletTax" class="font-en font-black text-appGold">0 DZD</strong>
-          </div>
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
-            <span class="font-bold text-emerald-950 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>راتبك الشخصي / الاحتياطي</span>
-            <strong id="miniWalletPersonal" class="font-en font-black text-emerald-700">0 DZD</strong>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- =================================================================== -->
-    <!-- 2. الشاشة الثانية: إدارة المشاريع والزبائن (CRM & Projects)         -->
-    <!-- =================================================================== -->
-    <main id="viewProjects" class="tab-view hidden p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-black text-appDark">المشاريع والزبائن</h2>
-          <p class="text-[11px] text-slate-500">تتبع الدفعات الجزئية، المتبقي، والتواصل المباشر</p>
-        </div>
-        <button type="button" onclick="openProjectModal()" class="bg-appDark text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow cursor-pointer">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>مشروع جديد</span>
-        </button>
-      </div>
-
-      <!-- فلتر حالة المشاريع -->
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold pb-1">
-        <button type="button" onclick="filterProjects('all')" id="prjFilter-all" class="px-3.5 py-1.5 rounded-xl bg-appNavy text-white shrink-0 cursor-pointer">الكل</button>
-        <button type="button" onclick="filterProjects('in_progress')" id="prjFilter-in_progress" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 shrink-0 cursor-pointer">قيد التنفيذ</button>
-        <button type="button" onclick="filterProjects('completed')" id="prjFilter-completed" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 shrink-0 cursor-pointer">مكتمل</button>
-        <button type="button" onclick="filterProjects('unpaid_only')" id="prjFilter-unpaid_only" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 shrink-0 cursor-pointer">بها مستحقات</button>
-      </div>
-
-      <div id="projectsListContainer" class="space-y-3.5"></div>
-    </main>
-
-    <!-- =================================================================== -->
-    <!-- 3. الشاشة الثالثة: إدارة الديون والمستحقات (الذمم المالية)          -->
-    <!-- =================================================================== -->
-    <main id="viewDebts" class="tab-view hidden p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-black text-appDark">الديون والذمم المالية</h2>
-          <p class="text-[11px] text-slate-500">فصل الديون عن الكاش اليومي مع سجل التسويات الجزئية</p>
-        </div>
-        <button type="button" onclick="openDebtModal()" class="bg-appDark text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl inline-flex items-center gap-1.5 shadow cursor-pointer">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>تسجيل دين</span>
-        </button>
-      </div>
-
-      <!-- تبديل بين ديون لك و ديون عليك -->
-      <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-2xl text-xs font-black">
-        <button type="button" id="debtTabReceivable" onclick="setDebtDirection('receivable')" class="py-2.5 rounded-xl bg-white text-appDark shadow-sm cursor-pointer transition">
-          ديون لك (مستحقات)
-        </button>
-        <button type="button" id="debtTabPayable" onclick="setDebtDirection('payable')" class="py-2.5 rounded-xl text-slate-600 cursor-pointer transition">
-          ديون عليك (التزامات)
-        </button>
-      </div>
-
-      <div id="debtsListContainer" class="space-y-3"></div>
-    </main>
-
-    <!-- =================================================================== -->
-    <!-- 4. الشاشة الرابعة: الخزينة، المحافظ، والسجل القانوني للضرائب       -->
-    <!-- =================================================================== -->
-    <main id="viewTreasury" class="tab-view hidden p-4 space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-black text-appDark">الخزينة والسجل القانوني</h2>
-          <p class="text-[11px] text-slate-500">فصل الحسابات ودفتر الإيرادات والنفقات</p>
-        </div>
-        <button type="button" onclick="openTransferModal()" class="bg-white border border-slate-300 text-appDark text-xs font-extrabold px-3 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
-          <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-appGold"></i>
-          <span>تحويل بين المحافظ</span>
-        </button>
-      </div>
-
-      <!-- بطاقات المحافظ الثلاث -->
-      <div class="grid grid-cols-1 gap-2.5">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
-          <div>
-            <span class="text-[11px] font-extrabold text-sky-700 block">1. خزينة النشاط (العمليات)</span>
-            <span class="text-[10px] text-slate-400">تدخلها المداخيل وتُصرف منها تكاليف العمل</span>
-          </div>
-          <strong id="walletOpsVal" class="font-en text-base font-black text-appDark">0 DZD</strong>
-        </div>
-
-        <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200 flex items-center justify-between">
-          <div>
-            <span class="text-[11px] font-extrabold text-amber-900 block">2. صندوق الالتزامات (ضرائب + CASNOS)</span>
-            <span class="text-[10px] text-amber-700">اقتطاع تلقائي (<span id="autoTaxRateBadge">10</span>%) من كل مدخول</span>
-          </div>
-          <strong id="walletTaxVal" class="font-en text-base font-black text-appGold">0 DZD</strong>
-        </div>
-
-        <div class="bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200 flex items-center justify-between">
-          <div>
-            <span class="text-[11px] font-extrabold text-emerald-900 block">3. راتبك الشخصي / الاحتياطي</span>
-            <span class="text-[10px] text-emerald-700">متاح للسحب الشخصي دون المساس برأس المال</span>
-          </div>
-          <strong id="walletPersonalVal" class="font-en text-base font-black text-emerald-700">0 DZD</strong>
-        </div>
-      </div>
-
-      <!-- تحليل الأرباح (مداخيل مقابل مصاريف) -->
+      <!-- سجل حركة الأموال (دخول وخروج) -->
       <section class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-        <h3 class="text-xs font-black text-appDark">تحليل التدفقات (المداخيل مقابل المصاريف)</h3>
-        <div id="analyticsBarsContainer" class="space-y-3 text-xs"></div>
-      </section>
-
-      <!-- دفتر الإيرادات والنفقات المطابق لمصلحة الضرائب -->
-      <section id="taxLedgerPrintArea" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div>
-            <h3 class="text-xs font-black text-appDark">دفتر الإيرادات والنفقات (المقاول الذاتي)</h3>
-            <span class="text-[10px] text-slate-400">مرتب زمنياً ومطابق للتصريح الضريبي</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="exportTaxLedgerCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer">
-              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-              <span>Excel</span>
-            </button>
-            <button type="button" onclick="window.print()" class="bg-appNavy hover:bg-appDark text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-              <span>PDF</span>
-            </button>
-          </div>
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black text-appDark">سجل حركة الأموال (آخر العمليات)</h2>
+          <button type="button" onclick="openQuickMoneyModal()" class="text-[11px] font-extrabold text-appNavy hover:underline cursor-pointer">+ حركة مالية</button>
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse text-[11px]">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-extrabold">
-                <th class="py-2 px-2">التاريخ / المرجع</th>
-                <th class="py-2 px-2">البيان والتصنيف</th>
-                <th class="py-2 px-2">مداخيل</th>
-                <th class="py-2 px-2">مصاريف</th>
-                <th class="py-2 px-2">الرصيد</th>
-              </tr>
-            </thead>
-            <tbody id="ledgerTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+        <div id="moneyHistoryList" class="divide-y divide-slate-100 text-xs"></div>
       </section>
     </main>
 
     <!-- =================================================================== -->
-    <!-- 5. الشاشة الخامسة: المهام اليومية والمذكرات السريعة (To-Do & Notes) -->
+    <!-- 2. الشاشة الثانية: الرحلات ومصاريفها وأرباحها (Trips & Sourcing)     -->
     <!-- =================================================================== -->
-    <main id="viewTasks" class="tab-view hidden p-4 space-y-5">
-      <div>
-        <h2 class="text-lg font-black text-appDark">المهام ومذكرات المكالمات</h2>
-        <p class="text-[11px] text-slate-500">دوّن الاتفاقات الشفوية ومهام المشاريع فور انتهاء المكالمة</p>
+    <main id="viewTrips" class="hidden p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black text-appDark">ملفات الرحلات والشحنات</h2>
+          <p class="text-[11px] text-slate-500">كل رحلة بمصاريفها الخاصة ومبيعاتها وصافي فائدتها</p>
+        </div>
+        <button type="button" onclick="openSheet('tripSheet')" class="bg-appDark text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="plane" class="w-4 h-4 text-appAmber"></i>
+          <span>رحلة جديدة</span>
+        </button>
       </div>
 
-      <!-- إضافة سريعة لمهمة أو مذكرة -->
-      <form onsubmit="addTaskOrNote(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
-        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-          <select id="taskTypeInput" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-            <option value="task">مهمة عمل (To-Do)</option>
-            <option value="quick_note">مذكرة اتفاق شفوي</option>
-          </select>
-          <select id="taskProjectSelect" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-            <option value="">عام (بدون مشروع)</option>
-          </select>
-        </div>
-        <div class="flex gap-2">
-          <input type="text" id="taskTitleInput" required placeholder="اكتب المهمة أو تفاصيل الاتفاق مع الزبون..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:border-appNavy">
-          <button type="submit" class="bg-appDark text-white px-4 rounded-xl font-black text-xs cursor-pointer">إضافة</button>
-        </div>
-      </form>
-
-      <div id="tasksListContainer" class="space-y-2.5"></div>
+      <div id="tripsListContainer" class="space-y-3.5"></div>
     </main>
 
     <!-- =================================================================== -->
-    <!-- شريط التنقل السفلي الثابت للهاتف (Bottom Navigation + Quick Add +)  -->
+    <!-- 3. الشاشة الثالثة: البيع والشراء والعملاء (Sales, Receipts & WA)     -->
     <!-- =================================================================== -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 h-20 flex items-center justify-around">
-      <button type="button" onclick="switchNav('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center gap-1 text-appNavy font-black text-[10px] w-14 cursor-pointer">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-        <span>الرئيسية</span>
+    <main id="viewSales" class="hidden p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black text-appDark">سجل البيع والعملاء</h2>
+          <p class="text-[11px] text-slate-500">معلومات كل عميل، المدفوع، المتبقي، الطباعة والواتساب</p>
+        </div>
+        <button type="button" onclick="openNewSaleModal()" class="bg-emerald-600 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>عملية بيع</span>
+        </button>
+      </div>
+
+      <!-- بحث سريع باسم العميل أو الهاتف -->
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="salesSearchInput" oninput="renderSales()" placeholder="ابحث باسم العميل، رقم الهاتف، أو السلعة..." class="w-full bg-white border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 text-xs font-bold focus:outline-none focus:border-appNavy">
+      </div>
+
+      <div id="salesListContainer" class="space-y-3.5"></div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- شريط التنقل السفلي المبسط (3 تبويبات + زر الإضافة السريعة)          -->
+    <!-- =================================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 h-20 flex items-center justify-around">
+      <button type="button" onclick="switchMainTab('money')" id="tabBtn-money" class="flex flex-col items-center justify-center gap-1 text-appNavy font-black text-[11px] w-20 cursor-pointer">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span>الأموال</span>
       </button>
 
-      <button type="button" onclick="switchNav('projects')" id="nav-projects" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[10px] w-14 cursor-pointer">
-        <i data-lucide="briefcase" class="w-5 h-5"></i>
-        <span>المشاريع</span>
+      <button type="button" onclick="switchMainTab('trips')" id="tabBtn-trips" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[11px] w-20 cursor-pointer">
+        <i data-lucide="plane" class="w-5 h-5"></i>
+        <span>الرحلات</span>
       </button>
 
-      <!-- زر الإضافة السريعة العائم في المنتصف (+) -->
-      <button type="button" onclick="openQuickTxModal()" title="تسجيل مدخول أو مصروف" class="-mt-7 w-14 h-14 rounded-2xl bg-gradient-to-tr from-appDark to-appNavy text-appAmber shadow-xl border-4 border-white flex items-center justify-center cursor-pointer active:scale-95 transition">
+      <!-- زر + السريع في المنتصف -->
+      <button type="button" onclick="openQuickActionChoice()" class="-mt-7 w-14 h-14 rounded-2xl bg-appDark text-appAmber shadow-xl border-4 border-white flex items-center justify-center cursor-pointer active:scale-95 transition">
         <i data-lucide="plus" class="w-7 h-7 stroke-[2.75]"></i>
       </button>
 
-      <button type="button" onclick="switchNav('debts')" id="nav-debts" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[10px] w-14 cursor-pointer">
-        <i data-lucide="hand-coins" class="w-5 h-5"></i>
-        <span>الديون</span>
-      </button>
-
-      <button type="button" onclick="switchNav('treasury')" id="nav-treasury" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[10px] w-14 cursor-pointer">
-        <i data-lucide="landmark" class="w-5 h-5"></i>
-        <span>الخزينة</span>
-      </button>
-
-      <button type="button" onclick="switchNav('tasks')" id="nav-tasks" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[10px] w-14 cursor-pointer">
-        <i data-lucide="check-square" class="w-5 h-5"></i>
-        <span>المهام</span>
+      <button type="button" onclick="switchMainTab('sales')" id="tabBtn-sales" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[11px] w-20 cursor-pointer">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span>البيع والعملاء</span>
       </button>
     </nav>
-
   </div>
 
   <!-- ===================================================================== -->
-  <!-- النوافذ المنبثقة السفلية (Bottom Sheets) للإدخال السريع بالهاتف       -->
+  <!-- النوافذ المنبثقة (Bottom Sheets)                                      -->
   <!-- ===================================================================== -->
 
-  <!-- 1. نافذة تسجيل حركة مالية جديدة (مدخول / مصروف) -->
-  <div id="quickTxSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
+  <!-- 0. قائمة اختيار الإضافة السريعة -->
+  <div id="quickChoiceSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
+    <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-black text-appDark">ماذا تريد أن تسجل الآن؟</h3>
+        <button type="button" onclick="closeSheet('quickChoiceSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <button type="button" onclick="closeSheet('quickChoiceSheet'); openNewSaleModal();" class="w-full p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 font-black text-xs flex items-center justify-between cursor-pointer">
+        <span class="flex items-center gap-2.5"><i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-600"></i>تسجيل عملية بيع لعميل</span>
+        <span>←</span>
+      </button>
+      <button type="button" onclick="closeSheet('quickChoiceSheet'); openQuickMoneyModal();" class="w-full p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-appDark font-black text-xs flex items-center justify-between cursor-pointer">
+        <span class="flex items-center gap-2.5"><i data-lucide="arrow-left-right" class="w-5 h-5 text-sky-600"></i>تسجيل حركة أموال (دخول / خروج / شراء)</span>
+        <span>←</span>
+      </button>
+      <button type="button" onclick="closeSheet('quickChoiceSheet'); openSheet('tripSheet');" class="w-full p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-black text-xs flex items-center justify-between cursor-pointer">
+        <span class="flex items-center gap-2.5"><i data-lucide="plane" class="w-5 h-5 text-appGold"></i>فتح ملف رحلة جديدة (مثل: الصين)</span>
+        <span>←</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. نافذة حركة أموال / مصروف رحلة / شراء بضاعة -->
+  <div id="moneySheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
     <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-black text-appDark">تسجيل حركة مالية جديدة</h3>
-        <button type="button" onclick="closeSheet('quickTxSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+        <h3 class="text-base font-black text-appDark">تسجيل حركة أموال</h3>
+        <button type="button" onclick="closeSheet('moneySheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <form onsubmit="submitTransaction(event)" class="space-y-3.5 text-xs">
+      <form onsubmit="submitMoneyTx(event)" class="space-y-3.5 text-xs">
         <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl font-black">
-          <button type="button" id="txTypeIncomeBtn" onclick="setTxType('income')" class="py-2.5 rounded-lg bg-emerald-600 text-white cursor-pointer transition">+ مدخول (قبض)</button>
-          <button type="button" id="txTypeExpenseBtn" onclick="setTxType('expense')" class="py-2.5 rounded-lg text-slate-600 cursor-pointer transition">- مصروف (دفع)</button>
+          <button type="button" id="mTypeInBtn" onclick="setMoneyType('in')" class="py-2.5 rounded-lg bg-emerald-600 text-white cursor-pointer">+ دخول أموال</button>
+          <button type="button" id="mTypeOutBtn" onclick="setMoneyType('out')" class="py-2.5 rounded-lg text-slate-600 cursor-pointer">- خروج / شراء / مصروف</button>
         </div>
-        <input type="hidden" id="txTypeInput" value="income">
+        <input type="hidden" id="mTypeInput" value="in">
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-bold mb-1">المبلغ (دج) *</label>
-            <input type="number" id="txAmountInput" required min="1" placeholder="25000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-en font-black text-sm">
+            <input type="number" id="mAmountInput" required min="1" placeholder="15000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-en font-black text-sm">
           </div>
           <div>
-            <label class="block font-bold mb-1">قناة الدفع *</label>
-            <select id="txChannelInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+            <label class="block font-bold mb-1">الوسيلة *</label>
+            <select id="mMethodInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
               <option value="cash">كاش (نقداً)</option>
-              <option value="baridimob">بريدي موب / CCP</option>
-              <option value="bank">حساب بنكي</option>
+              <option value="bank">بريدي موب / بنك</option>
             </select>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold mb-1">المحفظة *</label>
-            <select id="txWalletInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-              <option value="operations">خزينة النشاط (العمليات)</option>
-              <option value="tax_casnos">صندوق الضرائب وCASNOS</option>
-              <option value="personal">راتبك الشخصي</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">التصنيف *</label>
-            <select id="txCategoryInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold"></select>
-          </div>
-        </div>
-
-        <div id="txProjectWrapper">
-          <label class="block font-bold mb-1">ربط بمشروع (يُحدّث المدفوع والمتبقي تلقائياً)</label>
-          <select id="txProjectInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-            <option value="">-- بدون مشروع محدد --</option>
+        <div>
+          <label class="block font-bold mb-1">ربط برحلة معينة (اختياري - يحسب ضمن مصاريف/مداخيل الرحلة)</label>
+          <select id="mTripSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+            <option value="">-- حركة عامة (غير مرتبطة برحلة) --</option>
           </select>
         </div>
 
         <div>
-          <label class="block font-bold mb-1">البيان (يظهر في الدفتر القانوني) *</label>
-          <input type="text" id="txDescInput" required placeholder="مثال: الدفعة الأولى لتطوير موقع Travel Squad" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold">
+          <label class="block font-bold mb-1">البيان / السبب *</label>
+          <input type="text" id="mDescInput" required placeholder="مثال: شراء بضاعة، تذكرة طيران، شحن، نقل..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold mb-1">التاريخ *</label>
-            <input type="date" id="txDateInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-en font-bold">
-          </div>
-          <div>
-            <label class="block font-bold mb-1">صورة وصل (اختياري)</label>
-            <input type="file" id="txReceiptInput" accept="image/*" class="w-full text-[10px] bg-slate-50 border border-slate-200 rounded-xl p-1.5">
-          </div>
+        <div>
+          <label class="block font-bold mb-1">التاريخ *</label>
+          <input type="date" id="mDateInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-en font-bold">
         </div>
 
-        <div id="autoSplitNotice" class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 font-semibold">
-          💡 سيقوم التطبيق تلقائياً باقتطاع <strong id="noticeTaxPct">10%</strong> وتحويلها لصندوق الضرائب وCASNOS.
-        </div>
-
-        <button type="submit" class="w-full bg-appDark text-white font-black py-3.5 rounded-xl text-sm cursor-pointer">
-          حفظ الحركة في الخزينة والدفتر
-        </button>
+        <button type="submit" class="w-full bg-appDark text-white font-black py-3.5 rounded-xl text-sm cursor-pointer">حفظ العملية</button>
       </form>
     </div>
   </div>
 
-  <!-- 2. نافذة إضافة مشروع وزبون جديد -->
-  <div id="projectSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
-    <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+  <!-- 2. نافذة إنشاء رحلة جديدة -->
+  <div id="tripSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
+    <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-black text-appDark">إضافة مشروع / طلبية جديدة</h3>
-        <button type="button" onclick="closeSheet('projectSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+        <h3 class="text-base font-black text-appDark">إنشاء ملف رحلة جديدة</h3>
+        <button type="button" onclick="closeSheet('tripSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <form onsubmit="submitNewProject(event)" class="space-y-3.5 text-xs">
+      <form onsubmit="submitNewTrip(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold mb-1">اسم / وجهة الرحلة *</label>
+          <input type="text" id="tripNameInput" required placeholder="مثال: رحلة الصين - كوانزو" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold mb-1">اسم الزبون / الوكالة *</label>
-            <input type="text" id="prjClientName" required placeholder="مثال: Travel Squad Agency" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+            <label class="block font-bold mb-1">تاريخ الرحلة *</label>
+            <input type="date" id="tripDateInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-en font-bold">
           </div>
           <div>
-            <label class="block font-bold mb-1">رقم الهاتف (للواتساب) *</label>
-            <input type="tel" id="prjClientPhone" required placeholder="0550992206" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+            <label class="block font-bold mb-1">رأس المال المخصص (دج)</label>
+            <input type="number" id="tripBudgetInput" value="0" min="0" placeholder="200000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-en font-black">
           </div>
         </div>
 
         <div>
-          <label class="block font-bold mb-1">اسم المشروع أو الخدمة *</label>
-          <input type="text" id="prjTitle" required placeholder="مثال: منصة الشركاء والتسويق بالعمولة V2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+          <label class="block font-bold mb-1">ملاحظات الرحلة (نوع السلع، الفندق، الموردين...)</label>
+          <textarea id="tripNotesInput" rows="2" placeholder="تفاصيل وملاحظات خاصة بالرحلة..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-appDark text-white font-black py-3.5 rounded-xl text-sm cursor-pointer">فتح ملف الرحلة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. نافذة تسجيل عملية بيع لعميل -->
+  <div id="saleSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
+    <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-appDark">تسجيل عملية بيع جديدة</h3>
+        <button type="button" onclick="closeSheet('saleSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="submitNewSale(event)" class="space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">اسم العميل *</label>
+            <input type="text" id="saleClientName" required placeholder="الاسم واللقب أو المحل" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">رقم هاتف العميل (واتساب) *</label>
+            <input type="tel" id="saleClientPhone" required placeholder="0550000000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">تفاصيل السلع المباعة *</label>
+          <input type="text" id="saleItemsDesc" required placeholder="مثال: 10 قطع ساعات ذكية + 5 سماعات" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">تابعة لرحلة (تُحتسب ضمن أرباح هذه الرحلة)</label>
+          <select id="saleTripSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+            <option value="">-- بيع عام (غير مرتبط برحلة) --</option>
+          </select>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-bold mb-1">المبلغ الإجمالي (دج) *</label>
-            <input type="number" id="prjTotalAmount" required min="1" placeholder="75000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-en font-black">
+            <input type="number" id="saleTotalInput" required min="1" placeholder="45000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-en font-black">
           </div>
           <div>
-            <label class="block font-bold mb-1">العربون المقبوض الآن (دج)</label>
-            <input type="number" id="prjDepositAmount" value="0" min="0" placeholder="37500" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-en font-black">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold mb-1">حالة المشروع</label>
-            <select id="prjStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-              <option value="in_progress">قيد التنفيذ</option>
-              <option value="completed">مكتمل</option>
-              <option value="pending">معلق</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">موعد استحقاق الباقي</label>
-            <input type="date" id="prjDueDate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-en font-bold">
+            <label class="block font-bold mb-1">المبلغ المدفوع الآن (دج) *</label>
+            <input type="number" id="salePaidInput" required min="0" value="0" placeholder="30000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-en font-black">
           </div>
         </div>
 
         <div>
-          <label class="block font-bold mb-1">ملاحظات الاتفاق</label>
-          <input type="text" id="prjNotes" placeholder="مثال: 50% عند البدء و 50% عند التسليم" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-        </div>
-
-        <button type="submit" class="w-full bg-appDark text-white font-black py-3.5 rounded-xl text-sm cursor-pointer">
-          حفظ المشروع وتحديث الخزينة
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 3. نافذة تسجيل دين جديد (لك أو عليك) -->
-  <div id="debtSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
-    <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-black text-appDark">تسجيل ذمة مالية / دين</h3>
-        <button type="button" onclick="closeSheet('debtSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-
-      <form onsubmit="submitNewDebt(event)" class="space-y-3.5 text-xs">
-        <div>
-          <label class="block font-bold mb-1">نوع الدين *</label>
-          <select id="debtDirInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-            <option value="receivable">دين لك (مستحقات عند زبون)</option>
-            <option value="payable">دين عليك (التزام لمورد / إعلانات)</option>
+          <label class="block font-bold mb-1">طريقة استلام الدفعة</label>
+          <select id="saleMethodInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
+            <option value="cash">كاش (نقداً)</option>
+            <option value="bank">بريدي موب / بنك</option>
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold mb-1">اسم الطرف (المدين/الدائن) *</label>
-            <input type="text" id="debtPartyInput" required placeholder="الاسم الكامل" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-          </div>
-          <div>
-            <label class="block font-bold mb-1">المبلغ الأصلي (دج) *</label>
-            <input type="number" id="debtAmountInput" required min="1" placeholder="15000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-en font-black">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold mb-1">السبب *</label>
-            <input type="text" id="debtReasonInput" required placeholder="مثال: رصيد إعلانات Meta" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-          </div>
-          <div>
-            <label class="block font-bold mb-1">تاريخ الاستحقاق *</label>
-            <input type="date" id="debtDueInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-en font-bold">
-          </div>
-        </div>
-
-        <button type="submit" class="w-full bg-appDark text-white font-black py-3.5 rounded-xl text-sm cursor-pointer">
-          حفظ في سجل الديون
-        </button>
+        <button type="submit" class="w-full bg-emerald-600 text-white font-black py-3.5 rounded-xl text-sm cursor-pointer">حفظ البيع وتحديث الرصيد</button>
       </form>
     </div>
   </div>
 
-  <!-- 4. نافذة التحويل بين المحافظ الثلاث -->
-  <div id="transferSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
-    <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-black text-appDark">تحويل رصيد بين المحافظ</h3>
-        <button type="button" onclick="closeSheet('transferSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+  <!-- 4. نافذة معاينة وطباعة وصل البيع للعميل -->
+  <div id="receiptPrintModal" class="sheet-backdrop sheet-hidden fixed inset-0 z-[80] bg-appDark/80 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div id="receiptContentArea" class="space-y-4 text-xs"></div>
+      <div class="no-print-receipt grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs font-black">
+        <button type="button" onclick="window.print()" class="bg-appDark text-white py-2.5 rounded-xl cursor-pointer">طباعة / PDF</button>
+        <a id="receiptWaBtn" href="#" target="_blank" rel="noopener" class="bg-emerald-600 text-white py-2.5 rounded-xl text-center flex items-center justify-center">واتساب</a>
+        <button type="button" onclick="closeSheet('receiptPrintModal')" class="bg-slate-100 text-slate-700 py-2.5 rounded-xl cursor-pointer">إغلاق</button>
       </div>
-
-      <form onsubmit="submitWalletTransfer(event)" class="space-y-3.5 text-xs">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold mb-1">من محفظة</label>
-            <select id="trFromWallet" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-              <option value="operations">خزينة النشاط</option>
-              <option value="tax_casnos">صندوق الضرائب</option>
-              <option value="personal">راتبك الشخصي</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">إلى محفظة</label>
-            <select id="trToWallet" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">
-              <option value="personal">راتبك الشخصي (سحب راتب)</option>
-              <option value="tax_casnos">صندوق الضرائب وCASNOS</option>
-              <option value="operations">خزينة النشاط</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold mb-1">المبلغ المراد تحويله (دج) *</label>
-          <input type="number" id="trAmount" required min="1" placeholder="20000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-en font-black text-sm">
-        </div>
-
-        <button type="submit" class="w-full bg-appGold text-white font-black py-3.5 rounded-xl text-sm cursor-pointer">
-          تأكيد التحويل الداخلي
-        </button>
-      </form>
     </div>
   </div>
 
-  <!-- 5. نافذة الإعدادات والنسخ الاحتياطي -->
-  <div id="settingsSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
+  <!-- 5. نافذة التصفير والعودة من الصفر والنسخ الاحتياطي -->
+  <div id="resetSheet" class="sheet-backdrop sheet-hidden fixed inset-0 z-50 bg-appDark/70 backdrop-blur-xs flex items-end justify-center">
     <div class="sheet-panel bg-white w-full max-w-[480px] rounded-t-3xl p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-black text-appDark">إعدادات المقاول الذاتي والبيانات</h3>
-        <button type="button" onclick="closeSheet('settingsSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+        <h3 class="text-base font-black text-appDark">إدارة البيانات والتصفير</h3>
+        <button type="button" onclick="closeSheet('resetSheet')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <div class="space-y-4 text-xs">
-        <div>
-          <label class="block font-bold mb-1">نسبة الاقتطاع التلقائي لصندوق الضرائب وCASNOS (%)</label>
-          <div class="flex gap-2">
-            <input type="number" id="settingTaxPctInput" min="0" max="50" value="10" class="w-24 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-en font-black">
-            <button type="button" onclick="saveSettings()" class="bg-appDark text-white font-extrabold px-4 py-2 rounded-xl cursor-pointer">حفظ النسبة</button>
-          </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="exportBackupJSON()" class="bg-sky-50 text-appNavy border border-sky-200 font-extrabold py-3 rounded-xl cursor-pointer">
+            حفظ نسخة احتياطية
+          </button>
+          <label class="bg-slate-100 text-slate-700 border border-slate-200 font-extrabold py-3 rounded-xl text-center cursor-pointer">
+            استعادة نسخة
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+          </label>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <span class="block font-black text-appDark">حفظ واستعادة البيانات (Backup)</span>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="downloadBackupJSON()" class="bg-sky-50 text-appNavy border border-sky-200 font-extrabold py-2.5 rounded-xl cursor-pointer">
-              تصدير نسخة احتياطية
-            </button>
-            <label class="bg-slate-100 text-slate-700 border border-slate-200 font-extrabold py-2.5 rounded-xl text-center cursor-pointer">
-              استعادة نسخة
-              <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
-            </label>
-          </div>
+        <div class="pt-3 border-t border-slate-100">
+          <button type="button" onclick="resetEverythingToZero()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-black py-3.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>تصفير الكل والعودة من الصفر (0 DZD)</span>
+          </button>
+          <p class="text-[10px] text-slate-400 text-center mt-1.5">سيتم مسح جميع العمليات والرحلات والمبيعات والبدء برصيد 0 دج.</p>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "adslab_finance_v1_db";
-    const LEGAL_CAP_DZD = 5000000; // سقف المقاول الذاتي 5 ملايين دج
+    const DB_KEY = "micro_import_clean_v1";
 
-    const INCOME_CATEGORIES = ["دفعة مشروع", "عربون", "تسوية دين", "استشارة / خدمة"];
-    const EXPENSE_CATEGORIES = ["إعلانات ممولة", "إنترنت واتصالات", "نقل وتنقل", "أدوات واشتراكات", "ضرائب / CASNOS", "مصاريف شخصية"];
+    // قاعدة بيانات نظيفة تبدأ من الصفر تماماً
+    function getEmptyDB() {
+      return {
+        privacy: false,
+        trips: [],       // { id, name, date, budget, notes }
+        sales: [],       // { id, date, clientName, clientPhone, items, tripId, totalAmount, paidAmount }
+        transactions: [] // { id, date, type: 'in'|'out', method: 'cash'|'bank', amount, desc, tripId, saleId }
+      };
+    }
 
-    // قاعدة بيانات افتراضية غنية ببيانات واقعية للمعاينة الفورية
-    const DEFAULT_DB = {
-      settings: {
-        autoTaxPercent: 10,
-        privacyMode: false
-      },
-      projects: [
-        {
-          id: "PRJ-101",
-          clientName: "Travel Squad Agency",
-          clientPhone: "213550992206",
-          title: "منصة الشركاء والتسويق بالعمولة V2",
-          status: "in_progress",
-          totalAmount: 75000,
-          dueDate: "2026-12-20",
-          notes: "50% عند البدء و 50% عند التسليم النهائي"
-        },
-        {
-          id: "PRJ-102",
-          clientName: "Showroom La Suisse 39",
-          clientPhone: "213661000000",
-          title: "موقع معرض السيارات وحاسبة الاستبدال",
-          status: "completed",
-          totalAmount: 60000,
-          dueDate: "2026-12-10",
-          notes: "تم التسليم وربط Google Sheets"
-        }
-      ],
-      transactions: [
-        {
-          id: "REF-2026-001",
-          date: "2026-12-02",
-          type: "income",
-          channel: "baridimob",
-          wallet: "operations",
-          category: "دفعة مشروع",
-          description: "تسوية كاملة - موقع معرض لاسويس 39",
-          amount: 54000,
-          projectId: "PRJ-102"
-        },
-        {
-          id: "REF-2026-002",
-          date: "2026-12-02",
-          type: "income",
-          channel: "baridimob",
-          wallet: "tax_casnos",
-          category: "مخصص ضرائب",
-          description: "اقتطاع تلقائي (10%) - موقع معرض لاسويس 39",
-          amount: 6000,
-          projectId: "PRJ-102"
-        },
-        {
-          id: "REF-2026-003",
-          date: "2026-12-08",
-          type: "expense",
-          channel: "cash",
-          wallet: "operations",
-          category: "إعلانات ممولة",
-          description: "تمويل حملة إعلانية لجلب عملاء AdsLab",
-          amount: 12000,
-          projectId: ""
-        },
-        {
-          id: "REF-2026-004",
-          date: "2026-12-12",
-          type: "income",
-          channel: "cash",
-          wallet: "operations",
-          category: "عربون",
-          description: "الدفعة الأولى (50%) - منصة Travel Squad V2",
-          amount: 33750,
-          projectId: "PRJ-101"
-        },
-        {
-          id: "REF-2026-005",
-          date: "2026-12-12",
-          type: "income",
-          channel: "cash",
-          wallet: "tax_casnos",
-          category: "مخصص ضرائب",
-          description: "اقتطاع تلقائي (10%) - منصة Travel Squad V2",
-          amount: 3750,
-          projectId: "PRJ-101"
-        }
-      ],
-      debts: [
-        {
-          id: "DBT-01",
-          direction: "receivable",
-          partyName: "Travel Squad Agency",
-          reason: "الدفعة الثانية عند التسليم النهائي",
-          originalAmount: 37500,
-          paidAmount: 0,
-          dueDate: "2026-12-18"
-        },
-        {
-          id: "DBT-02",
-          direction: "payable",
-          partyName: "مزود رصيد إعلانات Meta",
-          reason: "رصيد حملة إعلانية",
-          originalAmount: 8500,
-          paidAmount: 0,
-          dueDate: "2026-12-16"
-        }
-      ],
-      tasks: [
-        {
-          id: "TSK-1",
-          type: "task",
-          title: "ربط قاعدة البيانات السحابية لمنصة Travel Squad",
-          projectTitle: "منصة الشركاء والتسويق بالعمولة V2",
-          done: false
-        },
-        {
-          id: "TSK-2",
-          type: "quick_note",
-          title: "اتفاق شفوي: إضافة قسم الرحلات الداخلية والخارجية مع تسعير الرضيع",
-          projectTitle: "منصة الشركاء والتسويق بالعمولة V2",
-          done: true
-        }
-      ]
-    };
+    let db = loadDB();
 
-    let db = loadDatabase();
-    let activeProjectFilter = "all";
-    let activeDebtDir = "receivable";
-
-    function loadDatabase() {
+    function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DB);
+        const raw = localStorage.getItem(DB_KEY);
+        return raw ? JSON.parse(raw) : getEmptyDB();
       } catch {
-        return structuredClone(DEFAULT_DB);
+        return getEmptyDB();
       }
     }
 
-    function saveDatabase() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
     }
 
-    function fmtMoney(num) {
-      if (db.settings.privacyMode) return "•••••• DZD";
-      return new Intl.NumberFormat('fr-DZ').format(Math.round(num)) + " DZD";
+    function fmtMoney(n) {
+      if (db.privacy) return "•••••• DZD";
+      return new Intl.NumberFormat('fr-DZ').format(Math.round(n || 0)) + " DZD";
     }
 
-    function fmtShort(num) {
-      if (db.settings.privacyMode) return "••••";
-      return new Intl.NumberFormat('fr-DZ').format(Math.round(num));
+    function fmtNum(n) {
+      if (db.privacy) return "••••";
+      return new Intl.NumberFormat('fr-DZ').format(Math.round(n || 0));
     }
 
-    function showToast(text) {
-      const banner = document.getElementById("toastBanner");
-      document.getElementById("toastMsg").textContent = text;
-      banner.classList.remove("opacity-0", "pointer-events-none");
-      setTimeout(() => banner.classList.add("opacity-0", "pointer-events-none"), 3000);
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      document.getElementById("toastMsg").textContent = msg;
+      el.classList.remove("opacity-0", "pointer-events-none");
+      setTimeout(() => el.classList.add("opacity-0", "pointer-events-none"), 2800);
     }
 
-    function togglePrivacyMode() {
-      db.settings.privacyMode = !db.settings.privacyMode;
-      saveDatabase();
-      const icon = document.getElementById("privacyIcon");
-      icon.setAttribute("data-lucide", db.settings.privacyMode ? "eye-off" : "eye");
+    function togglePrivacy() {
+      db.privacy = !db.privacy;
+      saveDB();
+      document.getElementById("privacyEyeIcon").setAttribute("data-lucide", db.privacy ? "eye-off" : "eye");
       renderAll();
     }
 
-    // التنقل بين الشاشات الخمس
-    function switchNav(tab) {
-      const views = {
-        dashboard: "viewDashboard",
-        projects: "viewProjects",
-        debts: "viewDebts",
-        treasury: "viewTreasury",
-        tasks: "viewTasks"
-      };
-      Object.values(views).forEach(id => document.getElementById(id).classList.add("hidden"));
-      document.getElementById(views[tab]).classList.remove("hidden");
-
-      ["dashboard", "projects", "debts", "treasury", "tasks"].forEach(k => {
-        const btn = document.getElementById("nav-" + k);
+    function switchMainTab(tab) {
+      ["money", "trips", "sales"].forEach(k => {
+        const view = document.getElementById("view" + k.charAt(0).toUpperCase() + k.slice(1));
+        const btn = document.getElementById("tabBtn-" + k);
         if (k === tab) {
-          btn.className = "flex flex-col items-center justify-center gap-1 text-appNavy font-black text-[10px] w-14 cursor-pointer";
+          view.classList.remove("hidden");
+          btn.className = "flex flex-col items-center justify-center gap-1 text-appNavy font-black text-[11px] w-20 cursor-pointer";
         } else {
-          btn.className = "flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[10px] w-14 cursor-pointer";
+          view.classList.add("hidden");
+          btn.className = "flex flex-col items-center justify-center gap-1 text-slate-400 font-bold text-[11px] w-20 cursor-pointer";
         }
       });
-
       renderAll();
     }
 
-    // حساب الأرصدة من جدول الحركات لضمان التطابق 100%
-    function computeBalances() {
-      let channels = { cash: 0, baridimob: 0, bank: 0 };
-      let wallets = { operations: 0, tax_casnos: 0, personal: 0 };
-      let annualTurnover = 0;
+    function openSheet(id) { document.getElementById(id).classList.remove("sheet-hidden"); }
+    function closeSheet(id) { document.getElementById(id).classList.add("sheet-hidden"); }
 
-      const now = new Date();
-      const curMonthPrefix = now.toISOString().slice(0, 7); // YYYY-MM
-      let monthIncome = 0;
-      let monthExpense = 0;
+    function openQuickActionChoice() {
+      openSheet("quickChoiceSheet");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // زر التصفير والعودة من الصفر
+    function resetEverythingToZero() {
+      if (!confirm("هل أنت متأكد من تصفير جميع الحسابات والرحلات والمبيعات والعودة إلى 0 دج؟")) return;
+      db = getEmptyDB();
+      saveDB();
+      closeSheet("resetSheet");
+      renderAll();
+      showToast("تم التصفير بنجاح! الرصيد الآن 0 DZD");
+    }
+
+    // تحديث كافة الشاشات
+    function renderAll() {
+      renderMoneyDashboard();
+      renderTrips();
+      renderSales();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // 1. شاشة حركة الأموال
+    function renderMoneyDashboard() {
+      let cash = 0, bank = 0, totalIn = 0, totalOut = 0;
 
       db.transactions.forEach(tx => {
         const amt = Number(tx.amount) || 0;
-        if (tx.type === "income") {
-          channels[tx.channel] = (channels[tx.channel] || 0) + amt;
-          wallets[tx.wallet] = (wallets[tx.wallet] || 0) + amt;
-          annualTurnover += amt;
-          if (tx.date.startsWith(curMonthPrefix)) monthIncome += amt;
-        } else if (tx.type === "expense") {
-          channels[tx.channel] = (channels[tx.channel] || 0) - amt;
-          wallets[tx.wallet] = (wallets[tx.wallet] || 0) - amt;
-          if (tx.date.startsWith(curMonthPrefix)) monthExpense += amt;
-        } else if (tx.type === "transfer") {
-          wallets[tx.fromWallet] -= amt;
-          wallets[tx.toWallet] += amt;
-        }
-      });
-
-      const totalLiquidity = channels.cash + channels.baridimob + channels.bank;
-      const receivables = db.debts
-        .filter(d => d.direction === "receivable")
-        .reduce((sum, d) => sum + Math.max(0, d.originalAmount - d.paidAmount), 0);
-      const payables = db.debts
-        .filter(d => d.direction === "payable")
-        .reduce((sum, d) => sum + Math.max(0, d.originalAmount - d.paidAmount), 0);
-
-      return {
-        channels,
-        wallets,
-        totalLiquidity,
-        annualTurnover,
-        monthIncome,
-        monthExpense,
-        monthProfit: monthIncome - monthExpense,
-        receivables,
-        payables
-      };
-    }
-
-    function getProjectPaidAmount(projectId) {
-      return db.transactions
-        .filter(tx => tx.type === "income" && tx.projectId === projectId)
-        .reduce((sum, tx) => sum + Number(tx.amount), 0);
-    }
-
-    // تحديث شامل لجميع الشاشات
-    function renderAll() {
-      const stats = computeBalances();
-      renderDashboard(stats);
-      renderProjects();
-      renderDebts();
-      renderTreasury(stats);
-      renderTasks();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderDashboard(stats) {
-      document.getElementById("dashTotalLiquidity").textContent = fmtMoney(stats.totalLiquidity);
-      document.getElementById("chanCashVal").textContent = fmtShort(stats.channels.cash);
-      document.getElementById("chanBaridiVal").textContent = fmtShort(stats.channels.baridimob);
-      document.getElementById("chanBankVal").textContent = fmtShort(stats.channels.bank);
-
-      // مؤشر السقف القانوني للمقاول الذاتي (5 ملايين دج)
-      const capPct = Math.min(100, (stats.annualTurnover / LEGAL_CAP_DZD) * 100);
-      document.getElementById("legalCapPercent").textContent = capPct.toFixed(1) + "%";
-      const bar = document.getElementById("legalCapBar");
-      bar.style.width = capPct + "%";
-      bar.className = `h-full rounded-full transition-all duration-500 ${capPct > 85 ? 'bg-rose-500' : capPct > 65 ? 'bg-amber-500' : 'bg-emerald-500'}`;
-
-      document.getElementById("annualTurnoverVal").textContent = fmtMoney(stats.annualTurnover);
-      document.getElementById("estimatedIfuTax").textContent = fmtMoney(stats.annualTurnover * 0.005);
-
-      document.getElementById("dashMonthProfit").textContent = fmtMoney(stats.monthProfit);
-      document.getElementById("dashMonthBreakdown").textContent = `مداخيل: ${fmtShort(stats.monthIncome)} • مصاريف: ${fmtShort(stats.monthExpense)}`;
-
-      document.getElementById("dashReceivables").textContent = fmtMoney(stats.receivables);
-      document.getElementById("dashPayables").textContent = fmtMoney(stats.payables);
-
-      document.getElementById("miniWalletOps").textContent = fmtMoney(stats.wallets.operations);
-      document.getElementById("miniWalletTax").textContent = fmtMoney(stats.wallets.tax_casnos);
-      document.getElementById("miniWalletPersonal").textContent = fmtMoney(stats.wallets.personal);
-
-      // بناء التنبيهات الذكية
-      const alerts = [];
-      const todayStr = new Date().toISOString().slice(0, 10);
-
-      db.debts.forEach(d => {
-        const rem = d.originalAmount - d.paidAmount;
-        if (rem <= 0) return;
-        if (d.dueDate <= todayStr) {
-          alerts.push({
-            color: "bg-rose-50 border-rose-200 text-rose-900",
-            icon: "alert-circle",
-            text: `${d.direction === 'receivable' ? 'تحصيل متأخر من' : 'دين مستحق الدفع لـ'} ${d.partyName}: ${fmtMoney(rem)}`
-          });
+        if (tx.type === "in") {
+          totalIn += amt;
+          if (tx.method === "bank") bank += amt;
+          else cash += amt;
         } else {
-          alerts.push({
-            color: "bg-amber-50 border-amber-200 text-amber-900",
-            icon: "clock",
-            text: `موعد استحقاق (${d.dueDate}) مع ${d.partyName}: ${fmtMoney(rem)}`
-          });
+          totalOut += amt;
+          if (tx.method === "bank") bank -= amt;
+          else cash -= amt;
         }
       });
 
-      if (stats.wallets.tax_casnos > 0) {
-        alerts.push({
-          color: "bg-sky-50 border-sky-200 text-sky-900",
-          icon: "shield-check",
-          text: `رصيدك المحجوز للضرائب وCASNOS حالياً: ${fmtMoney(stats.wallets.tax_casnos)}`
-        });
-      }
+      const receivables = db.sales.reduce((sum, s) => sum + Math.max(0, s.totalAmount - s.paidAmount), 0);
 
-      document.getElementById("alertsCountBadge").textContent = alerts.length;
-      document.getElementById("smartAlertsList").innerHTML = alerts.length
-        ? alerts.map(a => `
-            <div class="p-2.5 rounded-xl border ${a.color} flex items-center gap-2 font-bold text-[11px]">
-              <i data-lucide="${a.icon}" class="w-4 h-4 shrink-0"></i>
-              <span>${a.text}</span>
-            </div>
-          `).join("")
-        : `<p class="text-[11px] text-slate-400 text-center py-2">لا توجد تنبيهات عاجلة اليوم.</p>`;
-    }
+      document.getElementById("totalCashVal").textContent = fmtMoney(cash + bank);
+      document.getElementById("cashHandVal").textContent = fmtMoney(cash);
+      document.getElementById("bankHandVal").textContent = fmtMoney(bank);
+      document.getElementById("sumIncomeVal").textContent = fmtNum(totalIn);
+      document.getElementById("sumExpenseVal").textContent = fmtNum(totalOut);
+      document.getElementById("sumReceivablesVal").textContent = fmtNum(receivables);
 
-    // شاشة المشاريع والزبائن
-    function filterProjects(f) {
-      activeProjectFilter = f;
-      ["all", "in_progress", "completed", "unpaid_only"].forEach(k => {
-        const btn = document.getElementById("prjFilter-" + k);
-        btn.className = k === f
-          ? "px-3.5 py-1.5 rounded-xl bg-appNavy text-white shrink-0 cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 shrink-0 cursor-pointer";
-      });
-      renderProjects();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderProjects() {
-      const container = document.getElementById("projectsListContainer");
-      const list = db.projects.filter(p => {
-        const paid = getProjectPaidAmount(p.id);
-        const rem = Math.max(0, p.totalAmount - paid);
-        if (activeProjectFilter === "in_progress") return p.status === "in_progress";
-        if (activeProjectFilter === "completed") return p.status === "completed";
-        if (activeProjectFilter === "unpaid_only") return rem > 0;
-        return true;
-      });
-
-      if (!list.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-200">لا توجد مشاريع في هذا التصنيف.</div>`;
+      const listEl = document.getElementById("moneyHistoryList");
+      if (!db.transactions.length) {
+        listEl.innerHTML = `<p class="text-center text-slate-400 py-6 font-bold">لا توجد حركات مالية بعد. الرصيد 0 DZD.</p>`;
         return;
       }
 
-      container.innerHTML = list.map(p => {
-        const paid = getProjectPaidAmount(p.id);
-        const rem = Math.max(0, p.totalAmount - paid);
-        const pct = Math.min(100, Math.round((paid / p.totalAmount) * 100));
+      listEl.innerHTML = db.transactions.map(tx => {
+        const trip = db.trips.find(t => t.id === tx.tripId);
+        const isIn = tx.type === "in";
+        return `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-appDark">${tx.desc}</div>
+              <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <span class="font-en">${tx.date}</span>
+                <span>•</span>
+                <span>${tx.method === 'bank' ? 'بريدي موب/بنك' : 'كاش'}</span>
+                ${trip ? `<span class="bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded font-bold">${trip.name}</span>` : ''}
+              </div>
+            </div>
+            <strong class="font-en font-black text-xs shrink-0 ${isIn ? 'text-emerald-600' : 'text-rose-600'}">
+              ${isIn ? '+' : '-'}${fmtNum(tx.amount)} DZD
+            </strong>
+          </div>
+        `;
+      }).join("");
+    }
 
-        let payBadge = `<span class="bg-rose-100 text-rose-800 text-[10px] font-black px-2 py-0.5 rounded-full">غير مدفوع</span>`;
-        if (rem === 0) payBadge = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">مدفوع بالكامل</span>`;
-        else if (paid > 0) payBadge = `<span class="bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-full">مدفوع جزئياً (${pct}%)</span>`;
+    // 2. شاشة الرحلات
+    function renderTrips() {
+      const box = document.getElementById("tripsListContainer");
+      if (!db.trips.length) {
+        box.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-2">
+            <p class="text-xs font-black text-slate-500">لا توجد رحلات مسجلة حالياً</p>
+            <p class="text-[11px] text-slate-400">أضف رحلتك القادمة (مثل: رحلة الصين 12/10/2026) لمتابعة مصاريفها ومبيعاتها وصافي فائدتها.</p>
+          </div>
+        `;
+        return;
+      }
 
-        const cleanPhone = p.clientPhone.replace(/\D/g, "");
+      box.innerHTML = db.trips.map(t => {
+        // مصاريف هذه الرحلة
+        const tripExpenses = db.transactions
+          .filter(tx => tx.tripId === t.id && tx.type === "out")
+          .reduce((s, tx) => s + Number(tx.amount), 0);
+
+        // مبيعات هذه الرحلة (المقبوضة فعلياً)
+        const tripRevenue = db.transactions
+          .filter(tx => tx.tripId === t.id && tx.type === "in")
+          .reduce((s, tx) => s + Number(tx.amount), 0);
+
+        const netProfit = tripRevenue - tripExpenses;
+
+        return `
+          <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[10px] font-en font-extrabold bg-sky-50 text-appNavy px-2.5 py-0.5 rounded-full">${t.date}</span>
+                <h3 class="text-sm font-black text-appDark mt-1">${t.name}</h3>
+                ${t.notes ? `<p class="text-[11px] text-slate-500 mt-0.5">${t.notes}</p>` : ''}
+              </div>
+              <button type="button" onclick="addExpenseToTrip('${t.id}')" class="bg-rose-50 text-rose-700 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl cursor-pointer">
+                + مصروف رحلة
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-center text-[11px]">
+              <div>
+                <span class="text-slate-400 block text-[10px]">مصاريف وشراء</span>
+                <strong class="font-en font-black text-rose-600">${fmtNum(tripExpenses)}</strong>
+              </div>
+              <div class="border-x border-slate-200">
+                <span class="text-slate-400 block text-[10px]">المبيعات المقبوضة</span>
+                <strong class="font-en font-black text-emerald-600">${fmtNum(tripRevenue)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">صافي الفائدة</span>
+                <strong class="font-en font-black ${netProfit >= 0 ? 'text-appNavy' : 'text-rose-600'}">${fmtNum(netProfit)}</strong>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function addExpenseToTrip(tripId) {
+      openQuickMoneyModal();
+      setMoneyType("out");
+      document.getElementById("mTripSelect").value = tripId;
+    }
+
+    // 3. شاشة البيع والعملاء
+    function renderSales() {
+      const q = (document.getElementById("salesSearchInput").value || "").trim().toLowerCase();
+      const box = document.getElementById("salesListContainer");
+
+      const list = db.sales.filter(s =>
+        s.clientName.toLowerCase().includes(q) ||
+        s.clientPhone.includes(q) ||
+        s.items.toLowerCase().includes(q)
+      );
+
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-xs font-bold text-slate-400">لا توجد عمليات بيع مسجلة.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(s => {
+        const rem = Math.max(0, s.totalAmount - s.paidAmount);
+        const trip = db.trips.find(t => t.id === s.tripId);
+        const waMsg = buildWhatsappReceiptText(s, rem);
+        const cleanPhone = s.clientPhone.replace(/\D/g, "");
         const waPhone = cleanPhone.startsWith("0") ? "213" + cleanPhone.slice(1) : cleanPhone;
 
         return `
@@ -1113,535 +675,243 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-extrabold text-appNavy">${p.clientName}</span>
-                  ${payBadge}
+                  <h3 class="text-sm font-black text-appDark">${s.clientName}</h3>
+                  ${rem === 0
+                    ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">خالص</span>`
+                    : `<span class="bg-amber-100 text-amber-900 text-[10px] font-black px-2 py-0.5 rounded-full">باقي عليه</span>`}
                 </div>
-                <h3 class="text-sm font-black text-appDark mt-0.5">${p.title}</h3>
-              </div>
-
-              <!-- أزرار الاتصال المباشر وواتساب -->
-              <div class="flex items-center gap-1.5 shrink-0">
-                <a href="tel:+${waPhone}" class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center hover:bg-sky-100" title="اتصال مباشر">
-                  <i data-lucide="phone" class="w-3.5 h-3.5"></i>
-                </a>
-                <a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center hover:bg-emerald-100" title="واتساب">
-                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                </a>
+                <span class="text-[11px] font-en text-slate-500 block">${s.clientPhone} • ${s.date}</span>
+                <p class="text-xs font-bold text-appNavy mt-1">${s.items}</p>
+                ${trip ? `<span class="inline-block mt-1 text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold">رحلة: ${trip.name}</span>` : ''}
               </div>
             </div>
 
-            <!-- شريط تقدم التحصيل -->
-            <div class="space-y-1.5">
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+            <div class="grid grid-cols-3 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-[11px]">
+              <div>
+                <span class="text-slate-400 block text-[10px]">الإجمالي</span>
+                <strong class="font-en font-black text-appDark">${fmtNum(s.totalAmount)}</strong>
               </div>
-              <div class="grid grid-cols-3 text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-center">
-                <div>
-                  <span class="text-slate-400 block text-[10px]">الإجمالي</span>
-                  <strong class="font-en font-black text-appDark">${fmtShort(p.totalAmount)}</strong>
-                </div>
-                <div class="border-x border-slate-200">
-                  <span class="text-slate-400 block text-[10px]">المدفوع</span>
-                  <strong class="font-en font-black text-emerald-600">${fmtShort(paid)}</strong>
-                </div>
-                <div>
-                  <span class="text-slate-400 block text-[10px]">المتبقي</span>
-                  <strong class="font-en font-black text-rose-600">${fmtShort(rem)}</strong>
-                </div>
+              <div class="border-x border-slate-200">
+                <span class="text-slate-400 block text-[10px]">المدفوع</span>
+                <strong class="font-en font-black text-emerald-600">${fmtNum(s.paidAmount)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">المتبقي</span>
+                <strong class="font-en font-black text-rose-600">${fmtNum(rem)}</strong>
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-1 text-[11px]">
-              <span class="text-slate-400 truncate max-w-[180px]">${p.notes || "بدون ملاحظات"}</span>
+            <!-- أزرار الإجراءات: استلام الباقي، طباعة الوصل، وإرسال عبر واتساب -->
+            <div class="flex items-center justify-between gap-2 pt-1 text-[11px] font-extrabold">
               ${rem > 0 ? `
-                <button type="button" onclick="collectProjectPayment('${p.id}', ${rem})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1.5 rounded-xl cursor-pointer transition">
-                  + تحصيل دفعة
+                <button type="button" onclick="payRemainingSale('${s.id}')" class="bg-appNavy text-white px-3 py-2 rounded-xl cursor-pointer">
+                  + قبض الباقي
                 </button>
-              ` : `<span class="text-emerald-700 font-extrabold">✓ تم التحصيل</span>`}
+              ` : `<span></span>`}
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openSaleReceipt('${s.id}')" class="bg-slate-100 text-appDark px-3 py-2 rounded-xl inline-flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>وصل / PDF</span>
+                </button>
+                <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="bg-emerald-600 text-white px-3 py-2 rounded-xl inline-flex items-center gap-1">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span>واتساب</span>
+                </a>
+              </div>
             </div>
           </article>
         `;
       }).join("");
     }
 
-    function collectProjectPayment(projectId, remAmount) {
-      openQuickTxModal();
-      setTxType("income");
-      document.getElementById("txProjectInput").value = projectId;
-      document.getElementById("txAmountInput").value = remAmount;
-      const prj = db.projects.find(p => p.id === projectId);
-      if (prj) document.getElementById("txDescInput").value = `تحصيل دفعة - ${prj.title}`;
+    function buildWhatsappReceiptText(s, rem) {
+      return `السلام عليكم ${s.clientName}،\n` +
+             `تفاصيل طلبيتك (${s.date}):\n` +
+             `• السلع: ${s.items}\n` +
+             `• المبلغ الإجمالي: ${s.totalAmount} دج\n` +
+             `• المبلغ المدفوع: ${s.paidAmount} دج\n` +
+             `• المبلغ المتبقي: ${rem} دج\n` +
+             `شكراً لتعاملكم معنا.`;
     }
 
-    // شاشة الديون والذمم المالية
-    function setDebtDirection(dir) {
-      activeDebtDir = dir;
-      document.getElementById("debtTabReceivable").className = dir === "receivable"
-        ? "py-2.5 rounded-xl bg-white text-appDark shadow-sm cursor-pointer transition"
-        : "py-2.5 rounded-xl text-slate-600 cursor-pointer transition";
-      document.getElementById("debtTabPayable").className = dir === "payable"
-        ? "py-2.5 rounded-xl bg-white text-appDark shadow-sm cursor-pointer transition"
-        : "py-2.5 rounded-xl text-slate-600 cursor-pointer transition";
-      renderDebts();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderDebts() {
-      const container = document.getElementById("debtsListContainer");
-      const list = db.debts.filter(d => d.direction === activeDebtDir);
-      const today = new Date().toISOString().slice(0, 10);
-
-      if (!list.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-200">لا توجد ديون مسجلة في هذا القسم.</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map(d => {
-        const rem = Math.max(0, d.originalAmount - d.paidAmount);
-        let badgeColor = "bg-emerald-100 text-emerald-800";
-        let statusText = "في الموعد";
-        if (rem === 0) {
-          badgeColor = "bg-slate-100 text-slate-600";
-          statusText = "مسدد بالكامل";
-        } else if (d.dueDate < today) {
-          badgeColor = "bg-rose-100 text-rose-800";
-          statusText = "متأخر";
-        } else if (d.dueDate === today) {
-          badgeColor = "bg-amber-100 text-amber-900";
-          statusText = "يستحق اليوم";
-        }
-
-        return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-            <div class="flex items-start justify-between">
-              <div>
-                <h4 class="text-sm font-black text-appDark">${d.partyName}</h4>
-                <span class="text-[11px] text-slate-500">${d.reason} • الاستحقاق: <strong class="font-en">${d.dueDate}</strong></span>
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${badgeColor}">${statusText}</span>
-            </div>
-
-            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl text-xs">
-              <div>
-                <span class="text-[10px] text-slate-400 block">المبلغ المتبقي</span>
-                <strong class="font-en text-base font-black ${d.direction === 'receivable' ? 'text-sky-700' : 'text-rose-600'}">${fmtMoney(rem)}</strong>
-              </div>
-              ${rem > 0 ? `
-                <button type="button" onclick="recordDebtInstallment('${d.id}')" class="bg-appDark text-white text-[11px] font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">
-                  تسجيل تسوية / قسط
-                </button>
-              ` : `<span class="text-xs font-black text-emerald-600">✓ مغلق</span>`}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function recordDebtInstallment(debtId) {
-      const d = db.debts.find(item => item.id === debtId);
-      if (!d) return;
-      const rem = d.originalAmount - d.paidAmount;
-      const valStr = prompt(`أدخل مبلغ القسط المسدد (المتبقي حالياً: ${rem} دج):`, rem);
-      if (!valStr) return;
-      const amt = Math.min(rem, Math.max(0, Number(valStr) || 0));
+    function payRemainingSale(saleId) {
+      const s = db.sales.find(item => item.id === saleId);
+      if (!s) return;
+      const rem = s.totalAmount - s.paidAmount;
+      const input = prompt(`أدخل المبلغ المستلم من ${s.clientName} (المتبقي: ${rem} دج):`, rem);
+      if (!input) return;
+      const amt = Math.min(rem, Math.max(0, Number(input) || 0));
       if (amt <= 0) return;
 
-      d.paidAmount += amt;
-      const today = new Date().toISOString().slice(0, 10);
-
-      // تسجيل التسوية آلياً في جدول الخزينة والدفتر
+      s.paidAmount += amt;
       db.transactions.unshift({
-        id: "REF-" + Date.now().toString().slice(-6),
-        date: today,
-        type: d.direction === "receivable" ? "income" : "expense",
-        channel: "cash",
-        wallet: "operations",
-        category: "تسوية دين",
-        description: `${d.direction === 'receivable' ? 'تحصيل دين من' : 'سداد دين لـ'} ${d.partyName} (${d.reason})`,
+        id: "TX-" + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        type: "in",
+        method: "cash",
         amount: amt,
-        projectId: ""
+        desc: `تكملة دفع من العميل: ${s.clientName}`,
+        tripId: s.tripId || "",
+        saleId: s.id
       });
-
-      saveDatabase();
+      saveDB();
       renderAll();
-      showToast(`تم تسجيل تسوية بقيمة ${fmtShort(amt)} DZD وتحديث الخزينة!`);
+      showToast(`تم تسجيل استلام ${fmtNum(amt)} DZD`);
     }
 
-    // شاشة الخزينة والسجل القانوني
-    function renderTreasury(stats) {
-      document.getElementById("walletOpsVal").textContent = fmtMoney(stats.wallets.operations);
-      document.getElementById("walletTaxVal").textContent = fmtMoney(stats.wallets.tax_casnos);
-      document.getElementById("walletPersonalVal").textContent = fmtMoney(stats.wallets.personal);
-      document.getElementById("autoTaxRateBadge").textContent = db.settings.autoTaxPercent;
+    function openSaleReceipt(saleId) {
+      const s = db.sales.find(item => item.id === saleId);
+      if (!s) return;
+      const rem = Math.max(0, s.totalAmount - s.paidAmount);
+      const cleanPhone = s.clientPhone.replace(/\D/g, "");
+      const waPhone = cleanPhone.startsWith("0") ? "213" + cleanPhone.slice(1) : cleanPhone;
 
-      // شريط تحليل المداخيل مقابل المصاريف
-      const maxVal = Math.max(1, stats.monthIncome, stats.monthExpense);
-      const incPct = Math.round((stats.monthIncome / maxVal) * 100);
-      const expPct = Math.round((stats.monthExpense / maxVal) * 100);
-
-      document.getElementById("analyticsBarsContainer").innerHTML = `
-        <div>
-          <div class="flex justify-between font-bold mb-1">
-            <span class="text-emerald-700">إجمالي المداخيل (الشهر)</span>
-            <span class="font-en">${fmtMoney(stats.monthIncome)}</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full bg-emerald-500 rounded-full" style="width: ${incPct}%"></div>
-          </div>
+      document.getElementById("receiptContentArea").innerHTML = `
+        <div class="text-center border-b border-slate-200 pb-3">
+          <h4 class="text-base font-black text-appDark">وصل بيع واستلام</h4>
+          <span class="font-en text-[11px] text-slate-400">${s.id} • ${s.date}</span>
         </div>
-        <div>
-          <div class="flex justify-between font-bold mb-1">
-            <span class="text-rose-600">إجمالي المصاريف (الشهر)</span>
-            <span class="font-en">${fmtMoney(stats.monthExpense)}</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full bg-rose-500 rounded-full" style="width: ${expPct}%"></div>
-          </div>
+        <div class="space-y-1.5 bg-slate-50 p-3 rounded-xl">
+          <div><span class="text-slate-400">العميل:</span> <strong class="text-appDark">${s.clientName}</strong></div>
+          <div><span class="text-slate-400">الهاتف:</span> <strong class="font-en text-appDark">${s.clientPhone}</strong></div>
+          <div><span class="text-slate-400">البيان:</span> <strong class="text-appDark">${s.items}</strong></div>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-slate-200">
+          <div class="flex justify-between"><span>المبلغ الإجمالي:</span><strong class="font-en">${s.totalAmount} DZD</strong></div>
+          <div class="flex justify-between text-emerald-700"><span>المبلغ المدفوع:</span><strong class="font-en">${s.paidAmount} DZD</strong></div>
+          <div class="flex justify-between text-base font-black text-rose-600 border-t border-dashed pt-2"><span>المبلغ المتبقي:</span><strong class="font-en">${rem} DZD</strong></div>
         </div>
       `;
-
-      // دفتر الإيرادات والنفقات المرتب زمنياً مع الرصيد التراكمي
-      const sorted = [...db.transactions].sort((a, b) => a.date.localeCompare(b.date));
-      let runningBal = 0;
-      const rows = sorted.map(tx => {
-        const amt = Number(tx.amount) || 0;
-        let incCol = "-";
-        let expCol = "-";
-        if (tx.type === "income") {
-          runningBal += amt;
-          incCol = `<span class="text-emerald-700 font-en font-bold">+${fmtShort(amt)}</span>`;
-        } else if (tx.type === "expense") {
-          runningBal -= amt;
-          expCol = `<span class="text-rose-600 font-en font-bold">-${fmtShort(amt)}</span>`;
-        } else {
-          incCol = `<span class="text-slate-400 text-[10px]">تحويل</span>`;
-        }
-
-        return `
-          <tr>
-            <td class="py-2.5 px-2">
-              <div class="font-en font-bold text-slate-700">${tx.date}</div>
-              <div class="font-en text-[9px] text-slate-400">${tx.id}</div>
-            </td>
-            <td class="py-2.5 px-2">
-              <div class="font-bold text-appDark">${tx.description}</div>
-              <span class="text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${tx.category}</span>
-            </td>
-            <td class="py-2.5 px-2">${incCol}</td>
-            <td class="py-2.5 px-2">${expCol}</td>
-            <td class="py-2.5 px-2 font-en font-black text-appNavy">${fmtShort(runningBal)}</td>
-          </tr>
-        `;
-      }).reverse();
-
-      document.getElementById("ledgerTableBody").innerHTML = rows.join("");
+      document.getElementById("receiptWaBtn").href = `https://wa.me/${waPhone}?text=${encodeURIComponent(buildWhatsappReceiptText(s, rem))}`;
+      openSheet("receiptPrintModal");
     }
 
-    function exportTaxLedgerCSV() {
-      const sorted = [...db.transactions].sort((a, b) => a.date.localeCompare(b.date));
-      let bal = 0;
-      let csv = "\uFEFFالتاريخ,المرجع,البيان,التصنيف,القناة,المداخيل (DZD),المصاريف (DZD),الرصيد التراكمي (DZD)\n";
-      sorted.forEach(tx => {
-        const amt = Number(tx.amount) || 0;
-        const inc = tx.type === "income" ? amt : 0;
-        const exp = tx.type === "expense" ? amt : 0;
-        bal += (inc - exp);
-        csv += `"${tx.date}","${tx.id}","${tx.description}","${tx.category}","${tx.channel}",${inc},${exp},${bal}\n`;
-      });
-
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `دفتر_الايرادات_والنفقات_AdsLab_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تصدير الدفتر القانوني بصيغة Excel (CSV)");
+    // نماذج الإضافة
+    function openQuickMoneyModal() {
+      document.getElementById("mDateInput").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("mTripSelect").innerHTML = `<option value="">-- حركة عامة (غير مرتبطة برحلة) --</option>` +
+        db.trips.map(t => `<option value="${t.id}">${t.name} (${t.date})</option>`).join("");
+      setMoneyType("in");
+      openSheet("moneySheet");
     }
 
-    // شاشة المهام والمذكرات
-    function renderTasks() {
-      const sel = document.getElementById("taskProjectSelect");
-      sel.innerHTML = `<option value="">عام (بدون مشروع)</option>` +
-        db.projects.map(p => `<option value="${p.title}">${p.title}</option>`).join("");
-
-      const box = document.getElementById("tasksListContainer");
-      box.innerHTML = db.tasks.map(t => `
-        <div onclick="toggleTaskDone('${t.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-start gap-3 cursor-pointer ${t.done ? 'opacity-60' : ''}">
-          <div class="mt-0.5 w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">
-            ${t.done ? '✓' : ''}
-          </div>
-          <div class="flex-1 text-xs">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <span class="text-[9px] font-black px-2 py-0.5 rounded-full ${t.type === 'quick_note' ? 'bg-amber-100 text-amber-900' : 'bg-sky-100 text-sky-900'}">
-                ${t.type === 'quick_note' ? 'مذكرة اتفاق شفوي' : 'مهمة عمل'}
-              </span>
-              ${t.projectTitle ? `<span class="text-[10px] text-slate-400 font-bold truncate">${t.projectTitle}</span>` : ''}
-            </div>
-            <p class="font-bold text-appDark ${t.done ? 'line-through' : ''}">${t.title}</p>
-          </div>
-        </div>
-      `).join("");
+    function setMoneyType(type) {
+      document.getElementById("mTypeInput").value = type;
+      document.getElementById("mTypeInBtn").className = type === "in" ? "py-2.5 rounded-lg bg-emerald-600 text-white cursor-pointer" : "py-2.5 rounded-lg text-slate-600 cursor-pointer";
+      document.getElementById("mTypeOutBtn").className = type === "out" ? "py-2.5 rounded-lg bg-rose-600 text-white cursor-pointer" : "py-2.5 rounded-lg text-slate-600 cursor-pointer";
     }
 
-    function addTaskOrNote(e) {
+    function submitMoneyTx(e) {
       e.preventDefault();
-      db.tasks.unshift({
-        id: "TSK-" + Date.now(),
-        type: document.getElementById("taskTypeInput").value,
-        title: document.getElementById("taskTitleInput").value.trim(),
-        projectTitle: document.getElementById("taskProjectSelect").value,
-        done: false
-      });
-      e.target.reset();
-      saveDatabase();
-      renderTasks();
-      showToast("تمت الإضافة بنجاح");
-    }
-
-    function toggleTaskDone(id) {
-      const t = db.tasks.find(item => item.id === id);
-      if (t) {
-        t.done = !t.done;
-        saveDatabase();
-        renderTasks();
-      }
-    }
-
-    // إدارة النوافذ المنبثقة (Bottom Sheets)
-    function openSheet(id) {
-      document.getElementById(id).classList.remove("sheet-hidden");
-    }
-    function closeSheet(id) {
-      document.getElementById(id).classList.add("sheet-hidden");
-    }
-
-    function openQuickTxModal() {
-      document.getElementById("txDateInput").value = new Date().toISOString().slice(0, 10);
-      document.getElementById("noticeTaxPct").textContent = db.settings.autoTaxPercent + "%";
-      const prjSel = document.getElementById("txProjectInput");
-      prjSel.innerHTML = `<option value="">-- بدون مشروع محدد --</option>` +
-        db.projects.map(p => `<option value="${p.id}">${p.clientName} - ${p.title}</option>`).join("");
-      setTxType("income");
-      openSheet("quickTxSheet");
-    }
-
-    function setTxType(type) {
-      document.getElementById("txTypeInput").value = type;
-      const incBtn = document.getElementById("txTypeIncomeBtn");
-      const expBtn = document.getElementById("txTypeExpenseBtn");
-      const catSel = document.getElementById("txCategoryInput");
-      const splitNotice = document.getElementById("autoSplitNotice");
-
-      if (type === "income") {
-        incBtn.className = "py-2.5 rounded-lg bg-emerald-600 text-white cursor-pointer transition";
-        expBtn.className = "py-2.5 rounded-lg text-slate-600 cursor-pointer transition";
-        catSel.innerHTML = INCOME_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
-        splitNotice.classList.remove("hidden");
-      } else {
-        expBtn.className = "py-2.5 rounded-lg bg-rose-600 text-white cursor-pointer transition";
-        incBtn.className = "py-2.5 rounded-lg text-slate-600 cursor-pointer transition";
-        catSel.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
-        splitNotice.classList.add("hidden");
-      }
-    }
-
-    function submitTransaction(e) {
-      e.preventDefault();
-      const type = document.getElementById("txTypeInput").value;
-      const amount = Number(document.getElementById("txAmountInput").value) || 0;
-      const channel = document.getElementById("txChannelInput").value;
-      const wallet = document.getElementById("txWalletInput").value;
-      const category = document.getElementById("txCategoryInput").value;
-      const description = document.getElementById("txDescInput").value.trim();
-      const date = document.getElementById("txDateInput").value;
-      const projectId = document.getElementById("txProjectInput").value;
-
-      // القاعدة المحاسبية الذهبية: اقتطاع تلقائي لصندوق الضرائب/CASNOS عند دخول مال إلى خزينة النشاط
-      const taxPct = Number(db.settings.autoTaxPercent) || 0;
-      if (type === "income" && wallet === "operations" && taxPct > 0) {
-        const taxShare = Math.round((amount * taxPct) / 100);
-        const netOps = amount - taxShare;
-
-        db.transactions.unshift({
-          id: "REF-" + Date.now().toString().slice(-6),
-          date, type: "income", channel, wallet: "operations",
-          category, description, amount: netOps, projectId
-        });
-        db.transactions.unshift({
-          id: "REF-" + (Date.now() + 1).toString().slice(-6),
-          date, type: "income", channel, wallet: "tax_casnos",
-          category: "مخصص ضرائب", description: `اقتطاع تلقائي (${taxPct}%) - ${description}`,
-          amount: taxShare, projectId
-        });
-      } else {
-        db.transactions.unshift({
-          id: "REF-" + Date.now().toString().slice(-6),
-          date, type, channel, wallet, category, description, amount, projectId
-        });
-      }
-
-      saveDatabase();
-      e.target.reset();
-      closeSheet("quickTxSheet");
-      renderAll();
-      showToast("تم تسجيل الحركة المالية وتحديث المحافظ!");
-    }
-
-    function openProjectModal() { openSheet("projectSheet"); }
-
-    function submitNewProject(e) {
-      e.preventDefault();
-      const id = "PRJ-" + Date.now().toString().slice(-4);
-      const clientName = document.getElementById("prjClientName").value.trim();
-      const clientPhone = document.getElementById("prjClientPhone").value.trim();
-      const title = document.getElementById("prjTitle").value.trim();
-      const totalAmount = Number(document.getElementById("prjTotalAmount").value) || 0;
-      const deposit = Number(document.getElementById("prjDepositAmount").value) || 0;
-      const status = document.getElementById("prjStatus").value;
-      const dueDate = document.getElementById("prjDueDate").value || new Date().toISOString().slice(0, 10);
-      const notes = document.getElementById("prjNotes").value.trim();
-
-      db.projects.unshift({ id, clientName, clientPhone, title, status, totalAmount, dueDate, notes });
-
-      // إذا وُجد عربون مقبوض، يُسجل فوراً في الخزينة مع الاقتطاع التلقائي للضرائب
-      if (deposit > 0) {
-        const today = new Date().toISOString().slice(0, 10);
-        const taxPct = Number(db.settings.autoTaxPercent) || 0;
-        const taxShare = Math.round((deposit * taxPct) / 100);
-        db.transactions.unshift({
-          id: "REF-" + Date.now().toString().slice(-6),
-          date: today, type: "income", channel: "cash", wallet: "operations",
-          category: "عربون", description: `عربون مشروع: ${title} (${clientName})`,
-          amount: deposit - taxShare, projectId: id
-        });
-        if (taxShare > 0) {
-          db.transactions.unshift({
-            id: "REF-" + (Date.now() + 1).toString().slice(-6),
-            date: today, type: "income", channel: "cash", wallet: "tax_casnos",
-            category: "مخصص ضرائب", description: `اقتطاع تلقائي (${taxPct}%) - ${title}`,
-            amount: taxShare, projectId: id
-          });
-        }
-      }
-
-      // إذا بقي مبلغ غير مدفوع، يُضاف تلقائياً في سجل "ديون لك"
-      const rem = totalAmount - deposit;
-      if (rem > 0) {
-        db.debts.unshift({
-          id: "DBT-" + Date.now().toString().slice(-4),
-          direction: "receivable",
-          partyName: clientName,
-          reason: `باقي مشروع: ${title}`,
-          originalAmount: rem,
-          paidAmount: 0,
-          dueDate
-        });
-      }
-
-      saveDatabase();
-      e.target.reset();
-      closeSheet("projectSheet");
-      renderAll();
-      showToast("تم إنشاء المشروع وتحديث الخزينة والذمم!");
-    }
-
-    function openDebtModal() { openSheet("debtSheet"); }
-
-    function submitNewDebt(e) {
-      e.preventDefault();
-      db.debts.unshift({
-        id: "DBT-" + Date.now().toString().slice(-4),
-        direction: document.getElementById("debtDirInput").value,
-        partyName: document.getElementById("debtPartyInput").value.trim(),
-        reason: document.getElementById("debtReasonInput").value.trim(),
-        originalAmount: Number(document.getElementById("debtAmountInput").value) || 0,
-        paidAmount: 0,
-        dueDate: document.getElementById("debtDueInput").value
-      });
-      saveDatabase();
-      e.target.reset();
-      closeSheet("debtSheet");
-      renderAll();
-      showToast("تمت إضافة الذمة المالية بنجاح");
-    }
-
-    function openTransferModal() { openSheet("transferSheet"); }
-
-    function submitWalletTransfer(e) {
-      e.preventDefault();
-      const fromWallet = document.getElementById("trFromWallet").value;
-      const toWallet = document.getElementById("trToWallet").value;
-      const amount = Number(document.getElementById("trAmount").value) || 0;
-      if (fromWallet === toWallet || amount <= 0) return;
-
       db.transactions.unshift({
-        id: "TRF-" + Date.now().toString().slice(-5),
-        date: new Date().toISOString().slice(0, 10),
-        type: "transfer",
-        channel: "cash",
-        fromWallet,
-        toWallet,
-        category: "تحويل داخلي",
-        description: `تحويل رصيد بين المحافظ`,
-        amount
+        id: "TX-" + Date.now(),
+        date: document.getElementById("mDateInput").value,
+        type: document.getElementById("mTypeInput").value,
+        method: document.getElementById("mMethodInput").value,
+        amount: Number(document.getElementById("mAmountInput").value) || 0,
+        desc: document.getElementById("mDescInput").value.trim(),
+        tripId: document.getElementById("mTripSelect").value
       });
-      saveDatabase();
+      saveDB();
       e.target.reset();
-      closeSheet("transferSheet");
+      closeSheet("moneySheet");
       renderAll();
-      showToast("تم التحويل بين المحافظ بنجاح");
+      showToast("تم حفظ الحركة المالية");
     }
 
-    function openSettingsSheet() {
-      document.getElementById("settingTaxPctInput").value = db.settings.autoTaxPercent;
-      openSheet("settingsSheet");
+    function submitNewTrip(e) {
+      e.preventDefault();
+      const id = "TRP-" + Date.now().toString().slice(-4);
+      const name = document.getElementById("tripNameInput").value.trim();
+      const date = document.getElementById("tripDateInput").value;
+      const budget = Number(document.getElementById("tripBudgetInput").value) || 0;
+      const notes = document.getElementById("tripNotesInput").value.trim();
+
+      db.trips.unshift({ id, name, date, budget, notes });
+      saveDB();
+      e.target.reset();
+      closeSheet("tripSheet");
+      switchMainTab("trips");
+      showToast("تم فتح ملف الرحلة بنجاح");
     }
 
-    function saveSettings() {
-      db.settings.autoTaxPercent = Math.min(50, Math.max(0, Number(document.getElementById("settingTaxPctInput").value) || 0));
-      saveDatabase();
-      closeSheet("settingsSheet");
-      renderAll();
-      showToast("تم تحديث نسبة الاقتطاع التلقائي");
+    function openNewSaleModal() {
+      document.getElementById("saleTripSelect").innerHTML = `<option value="">-- بيع عام (غير مرتبط برحلة) --</option>` +
+        db.trips.map(t => `<option value="${t.id}">${t.name} (${t.date})</option>`).join("");
+      openSheet("saleSheet");
     }
 
-    function downloadBackupJSON() {
+    function submitNewSale(e) {
+      e.preventDefault();
+      const id = "SAL-" + Date.now().toString().slice(-4);
+      const date = new Date().toISOString().slice(0, 10);
+      const clientName = document.getElementById("saleClientName").value.trim();
+      const clientPhone = document.getElementById("saleClientPhone").value.trim();
+      const items = document.getElementById("saleItemsDesc").value.trim();
+      const tripId = document.getElementById("saleTripSelect").value;
+      const totalAmount = Number(document.getElementById("saleTotalInput").value) || 0;
+      const paidAmount = Math.min(totalAmount, Math.max(0, Number(document.getElementById("salePaidInput").value) || 0));
+      const method = document.getElementById("saleMethodInput").value;
+
+      db.sales.unshift({ id, date, clientName, clientPhone, items, tripId, totalAmount, paidAmount });
+
+      if (paidAmount > 0) {
+        db.transactions.unshift({
+          id: "TX-" + Date.now(),
+          date,
+          type: "in",
+          method,
+          amount: paidAmount,
+          desc: `مبيعات للعميل: ${clientName} (${items})`,
+          tripId,
+          saleId: id
+        });
+      }
+
+      saveDB();
+      e.target.reset();
+      closeSheet("saleSheet");
+      switchMainTab("sales");
+      showToast("تم تسجيل البيع وتحديث الرصيد!");
+    }
+
+    function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `AdsLab_Finance_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `نسخة_احتياطية_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("تم تحميل النسخة الاحتياطية");
     }
 
-    function restoreBackupJSON(e) {
+    function importBackupJSON(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
+      const r = new FileReader();
+      r.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed && parsed.transactions && parsed.projects) {
+          if (parsed && Array.isArray(parsed.transactions)) {
             db = parsed;
-            saveDatabase();
-            closeSheet("settingsSheet");
+            saveDB();
+            closeSheet("resetSheet");
             renderAll();
-            showToast("تمت استعادة البيانات بنجاح!");
+            showToast("تمت استعادة النسخة الاحتياطية");
           }
         } catch {
-          showToast("ملف النسخة الاحتياطية غير صالح");
+          showToast("ملف غير صالح");
         }
       };
-      reader.readAsText(file);
+      r.readAsText(file);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("currentDateHeader").textContent = new Date().toLocaleDateString("ar-DZ", {
+      document.getElementById("headerTodayDate").textContent = new Date().toLocaleDateString("ar-DZ", {
         weekday: "long", year: "numeric", month: "long", day: "numeric"
       });
+      document.getElementById("tripDateInput").value = new Date().toISOString().slice(0, 10);
       renderAll();
     });
   </script>
