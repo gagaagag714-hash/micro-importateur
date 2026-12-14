@@ -1,0 +1,16 @@
+{
+  "name": "AdsLab Finance Pro",
+  "short_name": "AdsLab Finance",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08142B",
+  "theme_color": "#08142B",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
